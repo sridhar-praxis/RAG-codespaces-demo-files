@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Northstar</title>
+<style>
+  body { max-width: 640px; margin: 40px auto; padding: 0 16px; background: white; color: #16302f; font: 18px/1.5 Arial, sans-serif; }
+  h1 { color: #0e7c7b; }
+  input { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #7fa5a4; border-radius: 6px; font: inherit; }
+  button { margin: 12px 8px 0 0; padding: 12px 20px; border: 0; border-radius: 6px; background: #f2a541; color: #16302f; font: bold 17px Arial, sans-serif; cursor: pointer; }
+  .example { background: #e3f0ef; font-weight: normal; text-align: left; }
+  #answer { margin-top: 24px; padding: 16px; border-radius: 6px; background: #f1f7f7; white-space: pre-wrap; }
+  #answer:empty { display: none; }
+</style>
+</head>
+<body>
+<h1>Ask Northstar</h1>
+<form id="form">
+  <label for="question">Ask a question about Northstar Electric Mobility:</label>
+  <input id="question" required>
+  <button>Ask</button>
+</form>
+<p>Or try one of these:</p>
+<button class="example">What are the support hours for residential communities?</button>
+<button class="example">What is the top speed of the NEM Swift scooter?</button>
+<div id="answer" role="status"></div>
+
+<script>
+  const box = document.getElementById("question");
+  const answer = document.getElementById("answer");
+
+  async function ask() {
+    answer.textContent = "Thinking...";
+    try {
+      const reply = await fetch("/ask?question=" + encodeURIComponent(box.value));
+      if (!reply.ok) throw new Error();
+      answer.textContent = (await reply.json()).answer;
+    } catch (error) {
+      answer.textContent = "Something went wrong. Wait a minute and try again.";
+    }
+  }
+
+  document.getElementById("form").onsubmit = (event) => { event.preventDefault(); ask(); };
+  document.querySelectorAll(".example").forEach((button) => {
+    button.onclick = () => { box.value = button.textContent; ask(); };
+  });
+</script>
+</body>
+</html>
