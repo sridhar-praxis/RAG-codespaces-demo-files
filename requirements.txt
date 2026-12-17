@@ -1,6 +1,0 @@
-groq
-google-genai
-chromadb
-pypdf
-fastapi
-uvicorn
